@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecretMatch Admin</title>
+<style>
+:root {
+  --bg: #0b0d0f; --bg2: #111318; --bg3: #181c22;
+  --accent: #7c5cfc; --text: #f1f5f9; --muted: #94a3b8;
+  --border: rgba(255,255,255,0.07); --success: #10b981; --danger: #ef4444;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
+.admin-header { background: rgba(17,19,24,.9); backdrop-filter: blur(20px); padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.admin-title { font-size: 1.2rem; font-weight: 800; background: linear-gradient(135deg,#7c5cfc,#ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.admin-body { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 12px; margin-bottom: 28px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+.stat-card .val { font-size: 2rem; font-weight: 900; color: var(--accent); }
+.stat-card .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+.section { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+.section h2 { font-size: 0.9rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.04); }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+.badge-red { background: rgba(239,68,68,.15); color: var(--danger); }
+.badge-green { background: rgba(16,185,129,.15); color: var(--success); }
+.btn { padding: 6px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; border: none; }
+.btn-sm { padding: 4px 10px; font-size: 0.72rem; }
+.btn-red { background: rgba(239,68,68,.2); color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+.btn-primary { background: var(--accent); color: #fff; }
+.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+input { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 0.85rem; outline: none; width: 220px; }
+input:focus { border-color: var(--accent); }
+.login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 32px; width: 320px; }
+</style>
+</head>
+<body>
+<div id="admin-login" class="login-wrap">
+  <div class="login-card">
+    <div style="font-size:1.5rem;font-weight:900;text-align:center;margin-bottom:4px;background:linear-gradient(135deg,#7c5cfc,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">🛡 Admin</div>
+    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin-bottom:20px">SecretMatch Control Panel</p>
+    <input type="password" id="admin-pass" placeholder="Admin password" style="width:100%;margin-bottom:12px">
+    <button class="btn btn-primary" style="width:100%;padding:10px" onclick="adminLogin()">Authenticate →</button>
+  </div>
+</div>
+
+<div id="admin-panel" style="display:none">
+  <div class="admin-header">
+    <div class="admin-title">🛡 SecretMatch Admin</div>
+    <div style="margin-left:auto;color:var(--muted);font-size:.8rem" id="last-refresh"></div>
+    <button class="btn btn-primary btn-sm" onclick="loadAll()">↻ Refresh</button>
+  </div>
+  <div class="admin-body">
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="section">
+      <h2>Ban / Unban User</h2>
+      <div class="flex">
+        <input id="ban-username" placeholder="Username to ban/unban">
+        <button class="btn btn-red" onclick="banUser()">Toggle Ban</button>
+        <button class="btn" style="background:var(--bg3);border:1px solid var(--border)" onclick="clearStatuses()">🗑 Clear All Stories</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Live Users (last 100)</h2>
+      <div id="users-table"></div>
+    </div>
+
+    <div class="section">
+      <h2>Moderation Flags</h2>
+      <div id="mod-table"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function apiPost(url, data={}) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  return r.json();
+}
+async function apiGet(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+
+async function adminLogin() {
+  const pw = document.getElementById('admin-pass').value;
+  const res = await apiPost('/api/admin/login', {password:pw});
+  if (res.success) {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    loadAll();
+    setInterval(loadAll, 15000);
+  } else {
+    alert('Wrong password');
+  }
+}
+
+document.getElementById('admin-pass').addEventListener('keypress', e => e.key==='Enter' && adminLogin());
+
+async function loadAll() {
+  document.getElementById('last-refresh').textContent = 'Updated: ' + new Date().toLocaleTimeString();
+  const [stats, users, logs] = await Promise.all([
+    apiGet('/api/admin/stats'),
+    apiGet('/api/admin/users'),
+    apiGet('/api/admin/mod_logs'),
+  ]);
+  renderStats(stats);
+  renderUsers(users);
+  renderLogs(logs);
+}
+
+function renderStats(s) {
+  const grid = document.getElementById('stats-grid');
+  const items = [
+    {val:s.online, lbl:'Online Now'},
+    {val:s.in_queue, lbl:'In Queue'},
+    {val:s.active_rooms, lbl:'Active Rooms'},
+    {val:s.total_users, lbl:'Total Users'},
+    {val:s.banned_users, lbl:'Banned'},
+    {val:s.statuses, lbl:'Active Stories'},
+    {val:s.mod_flags, lbl:'Mod Flags'},
+  ];
+  grid.innerHTML = items.map(i=>`<div class="stat-card"><div class="val">${i.val||0}</div><div class="lbl">${i.lbl}</div></div>`).join('');
+}
+
+function renderUsers(users) {
+  if (!Array.isArray(users)) return;
+  document.getElementById('users-table').innerHTML = `
+    <table>
+      <thead><tr><th>Username</th><th>Level</th><th>Tokens</th><th>Matches</th><th>Joined</th><th>Status</th></tr></thead>
+      <tbody>${users.map(u=>`
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td>⚡ ${u.level}</td>
+          <td>🪙 ${u.tokens}</td>
+          <td>${u.total_matches}</td>
+          <td>${new Date(u.created_at).toLocaleDateString()}</td>
+          <td>${u.is_banned
+            ? '<span class="badge badge-red">Banned</span>'
+            : '<span class="badge badge-green">Active</span>'
+          }</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function renderLogs(logs) {
+  if (!Array.isArray(logs) || !logs.length) {
+    document.getElementById('mod-table').innerHTML = '<p style="color:var(--muted);font-size:.82rem">No moderation flags.</p>';
+    return;
+  }
+  document.getElementById('mod-table').innerHTML = `
+    <table>
+      <thead><tr><th>Time</th><th>User</th><th>Flag</th><th>Content</th><th>Action</th></tr></thead>
+      <tbody>${logs.map(l=>`
+        <tr>
+          <td>${new Date(l.created_at).toLocaleTimeString()}</td>
+          <td>${l.user_id?.slice(-8)}</td>
+          <td><span class="badge badge-red">${l.flag}</span></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.content}</td>
+          <td>${l.action}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function banUser() {
+  const username = document.getElementById('ban-username').value.trim();
+  if (!username) return alert('Enter a username');
+  const res = await apiPost('/api/admin/ban', {username});
+  if (res.error) alert(res.error);
+  else { alert(`User ${username}: ${res.banned ? 'BANNED' : 'UNBANNED'}`); loadAll(); }
+}
+
+async function clearStatuses() {
+  if (!confirm('Delete ALL stories?')) return;
+  await apiPost('/api/admin/clear_statuses');
+  alert('Stories cleared'); loadAll();
+}
+</script>
+</body>
+</html>

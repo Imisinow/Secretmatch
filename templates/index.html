@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="SecretMatch – Anonymous real-time chat with real humans">
+<title>SecretMatch</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icons/icon-192.png">
+<!-- Socket.IO & Font -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════
+   DESIGN SYSTEM – SecretMatch Premium Dark Theme
+   ════════════════════════════════════════════════ */
+:root {
+  --bg-0: #080a0c;
+  --bg-1: #0b0d0f;
+  --bg-2: #111318;
+  --bg-3: #181c22;
+  --bg-4: #1e242d;
+  --bg-glass: rgba(17, 19, 24, 0.72);
+  --bg-glass-2: rgba(30, 36, 45, 0.6);
+
+  --accent: #7c5cfc;
+  --accent-2: #a78bfa;
+  --accent-glow: rgba(124, 92, 252, 0.35);
+  --accent-btn: linear-gradient(135deg, #7c5cfc 0%, #a855f7 50%, #ec4899 100%);
+  --accent-btn-hover: linear-gradient(135deg, #6d4de8 0%, #9333ea 50%, #db2777 100%);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(124, 92, 252, 0.4);
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #38bdf8;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --blur-sm: blur(8px);
+  --blur-md: blur(20px);
+  --blur-lg: blur(40px);
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-lg: 0 24px 80px rgba(0,0,0,0.7);
+  --shadow-accent: 0 0 40px rgba(124,92,252,0.2);
+
+  --header-h: 60px;
+  --input-h: 72px;
+  --tab-h: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-0);
+  color: var(--text-primary);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, textarea { font-family: inherit; color: var(--text-primary); }
+a { color: var(--accent-2); text-decoration: none; }
+img { max-width: 100%; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 99px; }
+
+/* ── App Shell ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  background: var(--bg-1);
+  overflow: hidden;
+}
+
+/* ── Glass Header ── */
+.header {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: var(--header-h);
+  z-index: 100;
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 10px;
+}
+.header-logo {
+  font-size: 1.1rem;
+  font-weight: 900;
+  background: var(--accent-btn);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.online-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.online-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  transition: all .2s;
+}
+.icon-btn:hover { background: var(--bg-4); color: var(--text-primary); }
+
+/* ── Tabs ── */
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: calc(var(--tab-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0;
+  color: var(--text-muted);
+  transition: color .2s;
+  position: relative;
+}
+.tab-btn.active { color: var(--accent-2); }
+.tab-btn .tab-icon { font-size: 1.3rem; }
+.tab-btn .tab-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.tab-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 28px; height: 2px;
+  background: var(--accent-btn);
+  border-radius: 0 0 4px 4px;
+}
+.tab-badge {
+  position: absolute;
+  top: 4px; right: calc(50% - 18px);
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.5rem;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 1px 5px;
+  min-width: 14px;
+  text-align: center;
+}
+
+/* ── Pages / Screens ── */
+.page {
+  position: absolute;
+  top: var(--header-h);
+  left: 0; right: 0;
+  bottom: var(--tab-h);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .25s, transform .25s;
+}
+.page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+/* ── Auth Screen ── */
+#auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: var(--bg-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 32px 24px;
+  box-shadow: var(--shadow-lg);
+}
+.auth-logo {
+  font-size: 2rem;
+  font-weight: 900;
+  background: var(--accent-btn);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.auth-tagline {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 28px;
+}
+.auth-tabs {
+  display: flex;
+  background: var(--bg-3);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  margin-bottom: 20px;
+}
+.auth-tab {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  border-radius: calc(var(--radius-md) - 2px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all .2s;
+  cursor: pointer;
+}
+.auth-tab.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-input::placeholder { color: var(--text-muted); }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  padding: 13px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all .2s;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent-btn);
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.btn-primary:hover { background: var(--accent-btn-hover); box-shadow: 0 6px 28px rgba(124,92,252,0.5); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-ghost {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { background: var(--bg-4); color: var(--text-primary); }
+.btn-danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+.btn-sm { padding: 7px 14px; font-size: 0.8rem; border-radius: var(--radius-sm); width: auto; }
+
+/* ── ToS Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--safe-bottom);
+}
+.modal-overlay.center { align-items: center; padding: 20px; }
+.modal-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border-accent);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 28px 20px 24px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-overlay.center .modal-card { border-radius: var(--radius-xl); max-height: 90vh; }
+.modal-handle { width: 36px; height: 4px; background: var(--bg-4); border-radius: 99px; margin: 0 auto 20px; }
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+.tos-text {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.tos-text h4 { color: var(--text-primary); font-size: 0.85rem; margin: 12px 0 4px; }
+
+/* ── Match / Chat Screen ── */
+#page-match { padding: 0; }
+
+.match-lobby {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  gap: 24px;
+}
+.match-orb {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(124,92,252,0.3), rgba(168,85,247,0.1));
+  border: 2px solid var(--border-accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  box-shadow: 0 0 60px var(--accent-glow), inset 0 0 40px rgba(124,92,252,0.1);
+  animation: orb-float 4s ease-in-out infinite;
+}
+@keyframes orb-float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+}
+.match-title { font-size: 1.5rem; font-weight: 800; text-align: center; }
+.match-subtitle { color: var(--text-secondary); text-align: center; font-size: 0.88rem; }
+.match-stats {
+  display: flex; gap: 16px;
+}
+.stat-pill {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-size: 0.78rem;
+  text-align: center;
+}
+.stat-pill span { display: block; font-weight: 700; font-size: 1rem; color: var(--accent-2); }
+
+/* Queue animation */
+.queue-animation {
+  display: flex; gap: 8px;
+}
+.queue-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: q-bounce 1.4s ease-in-out infinite;
+}
+.queue-dot:nth-child(2) { animation-delay: 0.2s; }
+.queue-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes q-bounce { 0%,80%,100%{transform:scale(0.6);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+/* ── Chat Area ── */
+.chat-area {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+.chat-area.active { display: flex; }
+
+.chat-partner-bar {
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.partner-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #ec4899);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.partner-name { font-weight: 700; font-size: 0.92rem; }
+.partner-status-txt { font-size: 0.72rem; color: var(--success); }
+.chat-actions { margin-left: auto; display: flex; gap: 6px; }
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.msg {
+  max-width: 80%;
+  animation: msg-in .2s ease;
+}
+@keyframes msg-in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.msg.outgoing { align-self: flex-end; }
+.msg.incoming { align-self: flex-start; }
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  position: relative;
+  word-break: break-word;
+}
+.msg.outgoing .msg-bubble {
+  background: var(--accent-btn);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.msg.incoming .msg-bubble {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg-meta {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+  padding: 0 4px;
+}
+.msg.outgoing .msg-meta { text-align: right; }
+
+.msg-image { border-radius: var(--radius-md); max-width: 220px; cursor: pointer; }
+.msg-audio { width: 100%; }
+.msg-video { border-radius: var(--radius-md); max-width: 220px; }
+
+/* Typing indicator */
+.typing-indicator {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  background: var(--bg-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+  width: fit-content;
+  border: 1px solid var(--border);
+}
+.typing-indicator.visible { display: flex; }
+.typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: typing 1.4s infinite; }
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ── Sticky Input Bar ── */
+.chat-input-bar {
+  background: var(--bg-2);
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+  padding-bottom: calc(10px + var(--safe-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.input-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.input-action-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.input-action-btn:hover { background: var(--bg-4); color: var(--text-primary); }
+.input-action-btn.recording { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: var(--danger); animation: rec-pulse .8s infinite; }
+@keyframes rec-pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.chat-input-wrapper {
+  flex: 1;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 12px;
+  transition: border-color .2s;
+}
+.chat-input-wrapper:focus-within { border-color: var(--accent); }
+.chat-textarea {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  max-height: 100px;
+  line-height: 1.4;
+  min-height: 20px;
+}
+.chat-textarea::placeholder { color: var(--text-muted); }
+
+.send-btn {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-btn);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  transition: all .15s;
+  flex-shrink: 0;
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+.send-btn:hover { transform: scale(1.05); }
+.send-btn:active { transform: scale(0.95); }
+
+/* ── Status Page ── */
+.stories-header {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.stories-header::-webkit-scrollbar { display: none; }
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.story-ring {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--accent-btn);
+}
+.story-ring.viewed { background: var(--bg-4); }
+.story-avatar-inner {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--bg-2);
+  background: var(--bg-3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  overflow: hidden;
+}
+.story-avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+.story-name { font-size: 0.65rem; color: var(--text-secondary); text-align: center; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-story-btn { background: var(--bg-3); border: 2px dashed var(--border-accent); }
+.add-story-btn:hover { border-color: var(--accent); }
+
+.story-feed { padding: 0 16px 16px; }
+.story-feed-item {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.story-feed-media { width: 100%; max-height: 340px; object-fit: cover; display: block; }
+.story-feed-footer { padding: 12px; }
+.story-feed-user { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.story-feed-name { font-weight: 600; font-size: 0.85rem; }
+.story-feed-time { font-size: 0.7rem; color: var(--text-muted); margin-left: auto; }
+.story-feed-caption { font-size: 0.85rem; color: var(--text-secondary); }
+.story-views { font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; }
+
+/* Story viewer fullscreen */
+.story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #000;
+  display: none;
+}
+.story-viewer.open { display: block; }
+.story-viewer-media { width: 100%; height: 100%; object-fit: contain; }
+.story-viewer-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+.story-progress-bars { display: flex; gap: 4px; margin-bottom: 12px; }
+.story-progress-bar {
+  flex: 1; height: 2px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.story-progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 99px;
+  width: 0%;
+  transition: width linear;
+}
+.story-close-btn {
+  position: absolute;
+  top: 48px; right: 16px;
+  color: #fff;
+  font-size: 1.4rem;
+  width: 36px; height: 36px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Profile Page ── */
+.profile-hero {
+  background: linear-gradient(180deg, rgba(124,92,252,0.2) 0%, transparent 100%);
+  padding: 32px 20px 20px;
+  text-align: center;
+  position: relative;
+}
+.profile-avatar-wrap {
+  width: 88px; height: 88px;
+  margin: 0 auto 12px;
+  position: relative;
+}
+.profile-avatar {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #ec4899);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  border: 3px solid var(--bg-2);
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+.profile-username { font-size: 1.3rem; font-weight: 800; }
+.profile-level {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg-3); border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--accent-2);
+  margin-top: 8px;
+}
+.xp-bar-wrap {
+  background: var(--bg-3);
+  border-radius: 99px;
+  height: 6px;
+  margin: 12px auto;
+  max-width: 200px;
+  overflow: hidden;
+}
+.xp-bar-fill { height: 100%; background: var(--accent-btn); border-radius: 99px; transition: width .4s; }
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px;
+}
+.profile-stat {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 10px;
+  text-align: center;
+}
+.profile-stat .val { font-size: 1.4rem; font-weight: 800; color: var(--accent-2); }
+.profile-stat .lbl { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+
+.badges-section { padding: 16px; }
+.badges-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.badge-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+.section-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+.settings-list { padding: 16px; }
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.settings-item:hover { background: var(--bg-3); }
+.settings-item-icon { font-size: 1.2rem; width: 32px; text-align: center; }
+.settings-item-label { font-size: 0.9rem; font-weight: 500; flex: 1; }
+.settings-item-arrow { color: var(--text-muted); font-size: 0.9rem; }
+
+/* ── History Page ── */
+.history-list { padding: 16px; }
+.history-item {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.history-icon { font-size: 1.4rem; }
+.history-details { flex: 1; }
+.history-room { font-size: 0.78rem; font-weight: 600; color: var(--accent-2); }
+.history-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.history-dur { font-size: 0.8rem; font-weight: 600; }
+
+/* ── Tokens Page ── */
+.tokens-hero {
+  background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(236,72,153,0.1));
+  border-bottom: 1px solid var(--border);
+  padding: 24px 20px;
+  text-align: center;
+}
+.token-balance { font-size: 2.5rem; font-weight: 900; color: var(--accent-2); }
+.token-subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+.token-packages { padding: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.token-pkg {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.token-pkg.popular { border-color: var(--accent); }
+.token-pkg.popular::before {
+  content: 'POPULAR';
+  position: absolute; top: 8px; right: -12px;
+  background: var(--accent);
+  color: #fff; font-size: 0.5rem; font-weight: 800;
+  padding: 2px 20px;
+  transform: rotate(35deg);
+  letter-spacing: 1px;
+}
+.token-pkg:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+.token-pkg .amount { font-size: 1.6rem; font-weight: 900; color: var(--accent-2); }
+.token-pkg .price { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+.token-pkg .bonus { font-size: 0.7rem; color: var(--success); margin-top: 4px; }
+
+/* ── Toast ── */
+.toast-container {
+  position: fixed;
+  bottom: calc(var(--tab-h) + 16px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  width: calc(100% - 32px);
+  max-width: 440px;
+}
+.toast {
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  box-shadow: var(--shadow-md);
+  display: flex; align-items: center; gap: 10px;
+  animation: toast-in .25s ease;
+  backdrop-filter: var(--blur-sm);
+}
+@keyframes toast-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error   { border-left: 3px solid var(--danger); }
+.toast.info    { border-left: 3px solid var(--info); }
+
+/* ── Video Call Overlay ── */
+.video-call-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #000;
+  display: none;
+}
+.video-call-overlay.active { display: block; }
+#remote-video { width: 100%; height: 100%; object-fit: cover; }
+#local-video { position: absolute; top: 80px; right: 16px; width: 100px; height: 140px; border-radius: var(--radius-md); object-fit: cover; border: 2px solid var(--accent); }
+.video-controls {
+  position: absolute;
+  bottom: calc(40px + var(--safe-bottom));
+  left: 50%; transform: translateX(-50%);
+  display: flex; gap: 16px;
+}
+.video-ctrl-btn {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: rgba(30,36,45,0.9);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 1.3rem;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(12px);
+}
+.video-ctrl-btn.end { background: rgba(239,68,68,0.85); border-color: var(--danger); }
+
+/* ── Reaction bubbles ── */
+.reaction-bubble {
+  position: fixed;
+  font-size: 2rem;
+  animation: bubble-up 1.5s forwards;
+  pointer-events: none;
+  z-index: 4999;
+  bottom: calc(var(--input-h) + var(--tab-h) + 20px);
+}
+@keyframes bubble-up { to { opacity: 0; transform: translateY(-120px) scale(1.5); } }
+
+/* ── Upload progress ── */
+.upload-progress {
+  width: 100%;
+  height: 2px;
+  background: var(--bg-4);
+  border-radius: 99px;
+  overflow: hidden;
+  display: none;
+  margin-top: 6px;
+}
+.upload-progress.active { display: block; }
+.upload-progress-fill { height: 100%; background: var(--accent-btn); width: 0%; transition: width .1s; }
+
+/* ── Misc Utilities ── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.text-center { text-align: center; }
+.text-sm { font-size: 0.82rem; }
+.text-muted { color: var(--text-muted); }
+.w-full { width: 100%; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.p-4 { padding: 16px; }
+.section-pad { padding: 16px; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+/* ── Emoji Picker (simple) ── */
+.emoji-panel {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  display: flex; flex-wrap: wrap; gap: 4px;
+  max-width: 220px;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-md);
+}
+.emoji-panel button { font-size: 1.3rem; padding: 4px; border-radius: 6px; transition: background .1s; }
+.emoji-panel button:hover { background: var(--bg-4); }
+
+/* ── Media Queries ── */
+@media (min-width: 480px) {
+  #app { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ══════════════════ AUTH SCREEN ══════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">🔮 SecretMatch</div>
+    <p class="auth-tagline">Anonymous connections. Real moments.</p>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login">Sign In</div>
+      <div class="auth-tab" data-tab="register">Register</div>
+    </div>
+
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="login-username" type="text" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" id="login-btn">Sign In →</button>
+    </div>
+
+    <div id="register-form" class="hidden">
+      <div class="form-group">
+        <label class="form-label">Choose Username</label>
+        <input class="form-input" id="reg-username" type="text" placeholder="3–32 characters" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="reg-password" type="password" placeholder="Min 6 characters" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-input" id="reg-confirm" type="password" placeholder="Repeat password">
+      </div>
+      <button class="btn btn-primary" id="register-btn">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TOS MODAL ══════════════════ -->
+<div class="modal-overlay" id="tos-modal" style="display:none">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📜 Terms of Service</div>
+    <div class="tos-text">
+      <h4>1. Acceptable Use</h4>
+      You agree to use SecretMatch only for lawful, respectful communication. Harassment, hate speech, threats, or discrimination will result in an immediate permanent ban.
+
+      <h4>2. Content Policy</h4>
+      Do NOT share: illegal content, explicit material involving minors (zero tolerance – reported to authorities), personal identifiable information of others, spam or scam content.
+
+      <h4>3. Privacy</h4>
+      Chats are ephemeral and end-to-end encrypted. We do not store chat content. Media uploads are temporary. We may retain metadata for safety.
+
+      <h4>4. Age Requirement</h4>
+      You must be 18 or older to use this service. By accepting, you confirm you are at least 18 years of age.
+
+      <h4>5. Moderation</h4>
+      Conversations may be analyzed by automated AI systems for safety policy enforcement. Flagged users may be reviewed by our team.
+
+      <h4>6. Disclaimer</h4>
+      SecretMatch is provided "as-is". We are not responsible for any harm arising from user interactions. Use at your own risk.
+
+      <h4>7. Changes</h4>
+      We may update these terms at any time. Continued use constitutes acceptance.
+    </div>
+    <div class="flex items-center gap-2 mb-4" style="margin-bottom:16px">
+      <input type="checkbox" id="tos-agree" style="width:18px;height:18px;accent-color:var(--accent)">
+      <label for="tos-agree" style="font-size:0.84rem;">I am 18+, I have read and agree to these terms</label>
+    </div>
+    <button class="btn btn-primary" id="tos-accept-btn" disabled>Enter SecretMatch</button>
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN APP ══════════════════ -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">🔮 SecretMatch</div>
+    <div class="header-actions">
+      <div class="online-badge">
+        <div class="online-dot"></div>
+        <span id="header-online">0</span>
+      </div>
+      <div class="icon-btn" id="header-token-btn" title="Tokens">
+        🪙 <span id="header-tokens" style="font-size:0.75rem;font-weight:700">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ MATCH PAGE ═══ -->
+  <div class="page active" id="page-match">
+
+    <!-- Lobby -->
+    <div class="match-lobby" id="match-lobby">
+      <div class="match-orb">🔮</div>
+      <div>
+        <div class="match-title">Find Your Match</div>
+        <p class="match-subtitle">Connect anonymously with real humans</p>
+      </div>
+      <div class="match-stats">
+        <div class="stat-pill"><span id="stat-online">0</span>Online</div>
+        <div class="stat-pill"><span id="stat-matches">0</span>Matches</div>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary" id="start-match-btn">🎯 Start Matching</button>
+        <div id="queue-status" class="text-center text-sm text-muted hidden">
+          <div class="queue-animation" style="justify-content:center;margin-bottom:8px">
+            <div class="queue-dot"></div><div class="queue-dot"></div><div class="queue-dot"></div>
+          </div>
+          Finding your match...
+        </div>
+        <button class="btn btn-ghost hidden" id="leave-queue-btn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area" id="chat-area">
+      <div class="chat-partner-bar">
+        <div class="partner-avatar" id="partner-avatar">👤</div>
+        <div>
+          <div class="partner-name" id="partner-name">Stranger</div>
+          <div class="partner-status-txt" id="partner-status">connected</div>
+        </div>
+        <div class="chat-actions">
+          <button class="icon-btn" id="video-call-btn" title="Video Call">📹</button>
+          <button class="icon-btn" id="skip-btn" title="Skip">⏭</button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="typing-indicator" id="typing-indicator">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+
+      <div class="upload-progress" id="upload-progress">
+        <div class="upload-progress-fill" id="upload-fill"></div>
+      </div>
+
+      <!-- Sticky Input Bar -->
+      <div class="chat-input-bar">
+        <div class="input-actions" style="position:relative">
+          <button class="input-action-btn" id="attach-btn" title="Attach">📎</button>
+          <button class="input-action-btn" id="voice-btn" title="Voice Note">🎙</button>
+          <button class="input-action-btn" id="emoji-react-btn" title="React">😊</button>
+          <div class="emoji-panel hidden" id="emoji-panel">
+            <button data-e="❤️">❤️</button><button data-e="😂">😂</button>
+            <button data-e="🔥">🔥</button><button data-e="👏">👏</button>
+            <button data-e="😍">😍</button><button data-e="🫂">🫂</button>
+            <button data-e="💯">💯</button><button data-e="😎">😎</button>
+          </div>
+        </div>
+        <div class="chat-input-wrapper">
+          <textarea class="chat-textarea" id="chat-input" placeholder="Type a message..." rows="1"></textarea>
+        </div>
+        <button class="send-btn" id="send-btn">➤</button>
+        <input type="file" id="file-input" accept="image/*,video/*,audio/*" class="hidden">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STATUS PAGE ═══ -->
+  <div class="page" id="page-status">
+    <div class="stories-header" id="stories-header">
+      <!-- Add story + story items injected here -->
+    </div>
+    <div class="story-feed" id="story-feed">
+      <div class="text-center text-muted text-sm p-4">Loading stories...</div>
+    </div>
+  </div>
+
+  <!-- ═══ HISTORY PAGE ═══ -->
+  <div class="page" id="page-history">
+    <div class="history-list" id="history-list">
+      <div class="text-center text-muted text-sm p-4">Loading history...</div>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE PAGE ═══ -->
+  <div class="page" id="page-profile">
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profile-avatar">👤</div>
+      </div>
+      <div class="profile-username" id="profile-username">—</div>
+      <div class="profile-level">⚡ Level <span id="profile-level">1</span></div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-fill" id="xp-bar" style="width:0%"></div>
+      </div>
+      <div class="text-sm text-muted"><span id="profile-xp">0</span> / <span id="profile-xp-next">500</span> XP</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="val" id="ps-matches">0</div><div class="lbl">Matches</div></div>
+      <div class="profile-stat"><div class="val" id="ps-tokens">0</div><div class="lbl">Tokens</div></div>
+      <div class="profile-stat"><div class="val" id="ps-streak">0</div><div class="lbl">Streak 🔥</div></div>
+    </div>
+
+    <div class="badges-section">
+      <div class="section-title">Badges</div>
+      <div class="badges-grid" id="badges-grid">
+        <span class="text-muted text-sm">No badges yet — keep chatting!</span>
+      </div>
+    </div>
+
+    <div class="settings-list">
+      <div class="section-title">Settings</div>
+      <div class="settings-item" id="pref-mood-btn">
+        <span class="settings-item-icon">🎭</span>
+        <span class="settings-item-label">Mood / Interests</span>
+        <span class="settings-item-arrow">›</span>
+      </div>
+      <div class="settings-item" id="logout-btn">
+        <span class="settings-item-icon">🚪</span>
+        <span class="settings-item-label" style="color:var(--danger)">Sign Out</span>
+        <span class="settings-item-arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tabs -->
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-page="page-match">
+      <span class="tab-icon">🎯</span><span class="tab-label">Match</span>
+    </button>
+    <button class="tab-btn" data-page="page-status">
+      <span class="tab-icon">✨</span><span class="tab-label">Status</span>
+      <span class="tab-badge hidden" id="status-badge">0</span>
+    </button>
+    <button class="tab-btn" data-page="page-history">
+      <span class="tab-icon">📖</span><span class="tab-label">History</span>
+    </button>
+    <button class="tab-btn" data-page="page-profile">
+      <span class="tab-icon">👤</span><span class="tab-label">Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Video Call Overlay -->
+<div class="video-call-overlay" id="video-overlay">
+  <video id="remote-video" autoplay playsinline></video>
+  <video id="local-video" autoplay playsinline muted></video>
+  <div class="video-controls">
+    <button class="video-ctrl-btn" id="toggle-audio-btn" title="Mute">🔇</button>
+    <button class="video-ctrl-btn end" id="end-call-btn">📵</button>
+    <button class="video-ctrl-btn" id="toggle-video-btn" title="Camera">📷</button>
+  </div>
+</div>
+
+<!-- Story Viewer -->
+<div class="story-viewer" id="story-viewer">
+  <img id="story-viewer-img" class="story-viewer-media" src="" alt="">
+  <video id="story-viewer-vid" class="story-viewer-media hidden" autoplay loop></video>
+  <div class="story-viewer-overlay">
+    <div class="story-progress-bars" id="story-progress-bars"></div>
+    <button class="story-close-btn" id="story-close-btn">✕</button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- ══════════════════ JAVASCRIPT ══════════════════ -->
+<script>
+'use strict';
+
+// ─── Global State ──────────────────────────────────────────────────────────
+const state = {
+  user: null,
+  socket: null,
+  roomId: null,
+  partnerName: null,
+  isInQueue: false,
+  isInChat: false,
+  mediaRecorder: null,
+  audioChunks: [],
+  isRecordingVoice: false,
+  currentPage: 'page-match',
+  peerConn: null,
+  localStream: null,
+  statuses: [],
+  currentStoryIdx: 0,
+  storyTimer: null,
+};
+
+// ─── DOM Refs ──────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const authScreen   = $('auth-screen');
+const tosModal     = $('tos-modal');
+const chatArea     = $('chat-area');
+const matchLobby   = $('match-lobby');
+const messagesEl   = $('messages');
+const chatInput    = $('chat-input');
+const typingEl     = $('typing-indicator');
+
+// ─── Utilities ─────────────────────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = {success:'✅', error:'❌', info:'ℹ️'};
+  el.innerHTML = `<span>${icons[type]||'📢'}</span><span>${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function formatDuration(sec) {
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function avatarEmoji(seed) {
+  const emojis = ['🦊','🐺','🦁','🐯','🦄','🐲','🦋','🦚','🦜','🐬','🦈','🐙'];
+  if (!seed) return '👤';
+  const code = seed.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  return emojis[code % emojis.length];
+}
+
+function timeAgo(isoStr) {
+  const diff = Date.now() - new Date(isoStr).getTime();
+  const m = Math.floor(diff/60000), h = Math.floor(diff/3600000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  return `${h}h ago`;
+}
+
+function autoResizeTextarea(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+async function apiPost(url, data) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': getCsrfToken()},
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+async function apiGet(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+function getCsrfToken() {
+  return document.cookie.split(';').find(c=>c.trim().startsWith('csrf_'))?.split('=')?.[1] || '';
+}
+
+// ─── Auth ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.auth-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const which = tab.dataset.tab;
+    $('login-form').classList.toggle('hidden', which !== 'login');
+    $('register-form').classList.toggle('hidden', which !== 'register');
+  });
+});
+
+$('login-btn').addEventListener('click', async () => {
+  const username = $('login-username').value.trim();
+  const password = $('login-password').value;
+  if (!username || !password) return toast('Fill all fields', 'error');
+  const res = await apiPost('/api/auth/login', {username, password});
+  if (res.error) return toast(res.error, 'error');
+  state.user = res;
+  showTos();
+});
+
+$('register-btn').addEventListener('click', async () => {
+  const username = $('reg-username').value.trim();
+  const password = $('reg-password').value;
+  const confirm  = $('reg-confirm').value;
+  if (password !== confirm) return toast('Passwords do not match', 'error');
+  const res = await apiPost('/api/auth/register', {username, password});
+  if (res.error) return toast(res.error, 'error');
+  state.user = res;
+  showTos();
+});
+
+// Enter key for auth
+[$('login-password'), $('login-username')].forEach(el =>
+  el.addEventListener('keypress', e => e.key === 'Enter' && $('login-btn').click())
+);
+
+// ─── ToS ────────────────────────────────────────────────────────────────────
+function showTos() {
+  authScreen.style.display = 'none';
+  tosModal.style.display = 'flex';
+}
+
+$('tos-agree').addEventListener('change', e => {
+  $('tos-accept-btn').disabled = !e.target.checked;
+});
+
+$('tos-accept-btn').addEventListener('click', () => {
+  tosModal.style.display = 'none';
+  initApp();
+});
+
+// ─── App Init ──────────────────────────────────────────────────────────────
+function initApp() {
+  initSocket();
+  updateProfileUI();
+  refreshOnlineCount();
+  setInterval(refreshOnlineCount, 30000);
+}
+
+function updateProfileUI() {
+  const u = state.user;
+  if (!u) return;
+  $('header-tokens').textContent = u.tokens || 0;
+  $('header-online').textContent = 0;
+  $('profile-username').textContent = u.username;
+  $('profile-level').textContent = u.level || 1;
+  $('ps-tokens').textContent = u.tokens || 0;
+  $('profile-avatar').textContent = avatarEmoji(u.avatar_seed || u.username);
+}
+
+async function refreshProfile() {
+  const data = await apiGet('/api/me');
+  if (data.error) return;
+  state.user = {...state.user, ...data};
+  $('header-tokens').textContent  = data.tokens;
+  $('profile-username').textContent = data.username;
+  $('profile-level').textContent  = data.level;
+  $('profile-xp').textContent     = data.xp;
+  $('profile-xp-next').textContent= data.xp_next;
+  $('xp-bar').style.width         = `${Math.min(100, (data.xp / data.xp_next)*100)}%`;
+  $('ps-matches').textContent     = data.total_matches;
+  $('ps-tokens').textContent      = data.tokens;
+  $('ps-streak').textContent      = data.streak;
+
+  const grid = $('badges-grid');
+  if (data.badges?.length) {
+    const badgeDefs = {
+      first_match: {icon:'🎯', name:'First Match'},
+      social_butterfly: {icon:'🦋', name:'Social Butterfly'},
+      veteran: {icon:'🏆', name:'Veteran'},
+      level_5: {icon:'⭐', name:'Level 5'},
+    };
+    grid.innerHTML = data.badges.map(b => {
+      const d = badgeDefs[b] || {icon:'🏅', name:b};
+      return `<div class="badge-chip">${d.icon} ${d.name}</div>`;
+    }).join('');
+  }
+}
+
+async function refreshOnlineCount() {
+  try {
+    const d = await apiGet('/api/admin/stats').catch(()=>null);
+    if (d && d.online !== undefined) {
+      $('header-online').textContent = d.online;
+      $('stat-online').textContent = d.online;
+    }
+  } catch(e){}
+}
+
+// ─── Socket ─────────────────────────────────────────────────────────────────
+function initSocket() {
+  state.socket = io({transports:['websocket','polling'], reconnection:true});
+  const s = state.socket;
+
+  s.on('connect',     ()=> toast('Connected ✓', 'success'));
+  s.on('disconnect',  ()=> toast('Disconnected', 'error'));
+
+  s.on('connected', d => {
+    $('header-online').textContent = d.online;
+    $('stat-online').textContent   = d.online;
+  });
+
+  s.on('online_count', d => {
+    $('header-online').textContent = d.count;
+    $('stat-online').textContent   = d.count;
+  });
+
+  s.on('queue_joined', () => {
+    state.isInQueue = true;
+    $('queue-status').classList.remove('hidden');
+    $('leave-queue-btn').classList.remove('hidden');
+    $('start-match-btn').classList.add('hidden');
+  });
+
+  s.on('queue_left', () => {
+    resetQueue();
+  });
+
+  s.on('matched', d => {
+    state.roomId = d.room_id;
+    state.partnerName = d.partner;
+    state.isInChat = true;
+    state.isInQueue = false;
+    resetQueue();
+    enterChat(d.partner);
+    toast(`Matched with ${d.partner}! 🎉`, 'success');
+    $('stat-matches').textContent = parseInt($('stat-matches').textContent||0)+1;
+  });
+
+  s.on('message', d => appendMessage(d, false));
+
+  s.on('partner_left', d => {
+    toast('Partner disconnected', 'info');
+    exitChat();
+  });
+
+  s.on('typing', d => {
+    if (d.is_typing) typingEl.classList.add('visible');
+    else typingEl.classList.remove('visible');
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  });
+
+  s.on('react', d => showReaction(d.emoji));
+
+  s.on('skipped', () => {
+    exitChat();
+    toast('You skipped — finding a new match...', 'info');
+  });
+
+  s.on('moderation_warning', d => toast(`⚠️ ${d.reason}`, 'error'));
+
+  s.on('badge_earned', d => {
+    d.badges.forEach(b => toast(`🏅 Badge earned: ${b.icon} ${b.name}`, 'success'));
+    refreshProfile();
+  });
+
+  // WebRTC
+  s.on('webrtc_offer',  d => handleRTCOffer(d.sdp));
+  s.on('webrtc_answer', d => handleRTCAnswer(d.sdp));
+  s.on('webrtc_ice',    d => {
+    if (state.peerConn && d.candidate)
+      state.peerConn.addIceCandidate(new RTCIceCandidate(d.candidate)).catch(()=>{});
+  });
+}
+
+// ─── Queue / Chat Helpers ────────────────────────────────────────────────────
+function resetQueue() {
+  state.isInQueue = false;
+  $('queue-status').classList.add('hidden');
+  $('leave-queue-btn').classList.add('hidden');
+  $('start-match-btn').classList.remove('hidden');
+}
+
+function enterChat(partnerName) {
+  matchLobby.style.display = 'none';
+  chatArea.classList.add('active');
+  $('partner-name').textContent = partnerName;
+  $('partner-avatar').textContent = avatarEmoji(partnerName);
+  $('partner-status').textContent = 'connected • tap to video call';
+  messagesEl.innerHTML = `
+    <div class="typing-indicator" id="typing-indicator">
+      <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+    </div>`;
+}
+
+function exitChat() {
+  state.isInChat = false;
+  state.roomId = null;
+  state.partnerName = null;
+  chatArea.classList.remove('active');
+  matchLobby.style.display = 'flex';
+  endVideoCall();
+}
+
+// ─── Messaging ───────────────────────────────────────────────────────────────
+function appendMessage(data, isOwn) {
+  const ti = document.getElementById('typing-indicator');
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${isOwn ? 'outgoing' : 'incoming'}`;
+
+  let inner = '';
+  if (data.type === 'text') {
+    inner = `<div class="msg-bubble">${escHtml(data.content)}</div>`;
+  } else if (data.type === 'image') {
+    inner = `<div class="msg-bubble" style="padding:4px">
+      <img class="msg-image" src="${data.content}" alt="image" onclick="viewImg(this.src)">
+    </div>`;
+  } else if (data.type === 'voice') {
+    inner = `<div class="msg-bubble">
+      🎙 Voice note
+      <audio class="msg-audio" controls src="${data.content}"></audio>
+    </div>`;
+  } else if (data.type === 'video') {
+    inner = `<div class="msg-bubble" style="padding:4px">
+      <video class="msg-video" controls src="${data.content}"></video>
+    </div>`;
+  }
+
+  const time = new Date(data.timestamp||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  wrap.innerHTML = inner + `<div class="msg-meta">${isOwn?'You':data.sender} · ${time}</div>`;
+
+  if (ti) ti.parentElement === messagesEl ? messagesEl.insertBefore(wrap, ti) : messagesEl.appendChild(wrap);
+  else messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function viewImg(src) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out';
+  overlay.innerHTML = `<img src="${src}" style="max-width:95%;max-height:90vh;border-radius:12px">`;
+  overlay.onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+// Send text
+function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text || !state.roomId) return;
+  const msg = {type:'text', content:text, timestamp:new Date().toISOString(), sender:'You'};
+  state.socket.emit('message', {type:'text', content:text});
+  appendMessage(msg, true);
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+}
+
+$('send-btn').addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+chatInput.addEventListener('input', () => {
+  autoResizeTextarea(chatInput);
+  if (state.roomId) state.socket.emit('typing', {is_typing: chatInput.value.length > 0});
+});
+
+let typingTimeout;
+chatInput.addEventListener('keyup', () => {
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    if (state.roomId) state.socket.emit('typing', {is_typing: false});
+  }, 1500);
+});
+
+// ─── Match Buttons ─────────────────────────────────────────────────────────
+$('start-match-btn').addEventListener('click', () => {
+  if (!state.socket) return toast('Not connected', 'error');
+  state.socket.emit('join_queue');
+});
+
+$('leave-queue-btn').addEventListener('click', () => {
+  state.socket.emit('leave_queue');
+  resetQueue();
+});
+
+$('skip-btn').addEventListener('click', () => {
+  if (state.roomId) state.socket.emit('skip');
+});
+
+// ─── File Upload ────────────────────────────────────────────────────────────
+$('attach-btn').addEventListener('click', () => $('file-input').click());
+
+$('file-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  const isImage = ['jpg','jpeg','png','gif','webp'].includes(ext);
+  const isVideo = ['mp4','webm'].includes(ext);
+  const isAudio = ['ogg','wav','mp3'].includes(ext);
+
+  const prog = $('upload-progress');
+  const fill = $('upload-fill');
+  prog.classList.add('active');
+
+  const formData = new FormData();
+  formData.append('file', file);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/upload');
+  xhr.setRequestHeader('X-CSRFToken', getCsrfToken());
+  xhr.upload.onprogress = ev => {
+    if (ev.lengthComputable) fill.style.width = `${(ev.loaded/ev.total*100)}%`;
+  };
+  xhr.onload = () => {
+    prog.classList.remove('active'); fill.style.width='0%';
+    const d = JSON.parse(xhr.responseText);
+    if (d.error) return toast(d.error, 'error');
+    const type = isImage ? 'image' : isVideo ? 'video' : 'voice';
+    state.socket.emit('message', {type, content: d.url});
+    appendMessage({type, content:d.url, sender:'You', timestamp:new Date().toISOString()}, true);
+  };
+  xhr.send(formData);
+  $('file-input').value = '';
+});
+
+// ─── Voice Recording ────────────────────────────────────────────────────────
+$('voice-btn').addEventListener('click', async () => {
+  if (!state.isInChat) return toast('Join a chat first', 'info');
+  if (state.isRecordingVoice) {
+    stopVoiceRecording();
+  } else {
+    startVoiceRecording();
+  }
+});
+
+async function startVoiceRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    state.mediaRecorder = new MediaRecorder(stream);
+    state.audioChunks = [];
+    state.mediaRecorder.ondataavailable = e => state.audioChunks.push(e.data);
+    state.mediaRecorder.onstop = uploadVoice;
+    state.mediaRecorder.start();
+    state.isRecordingVoice = true;
+    $('voice-btn').classList.add('recording');
+    $('voice-btn').textContent = '⏹';
+    toast('Recording... tap again to stop', 'info');
+  } catch(e) { toast('Microphone access denied', 'error'); }
+}
+
+function stopVoiceRecording() {
+  if (state.mediaRecorder) {
+    state.mediaRecorder.stop();
+    state.mediaRecorder.stream.getTracks().forEach(t=>t.stop());
+  }
+  state.isRecordingVoice = false;
+  $('voice-btn').classList.remove('recording');
+  $('voice-btn').textContent = '🎙';
+}
+
+async function uploadVoice() {
+  const blob = new Blob(state.audioChunks, {type:'audio/ogg; codecs=opus'});
+  const form = new FormData();
+  form.append('file', blob, `voice_${Date.now()}.ogg`);
+  const res = await fetch('/api/upload', {
+    method:'POST',
+    headers:{'X-CSRFToken': getCsrfToken()},
+    body: form,
+  });
+  const d = await res.json();
+  if (d.url) {
+    state.socket.emit('message', {type:'voice', content:d.url});
+    appendMessage({type:'voice', content:d.url, sender:'You', timestamp:new Date().toISOString()}, true);
+  }
+}
+
+// ─── Emoji Reactions ──────────────────────────────────────────────────────
+$('emoji-react-btn').addEventListener('click', () => {
+  $('emoji-panel').classList.toggle('hidden');
+});
+
+$('emoji-panel').querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.roomId) {
+      state.socket.emit('react', {emoji: btn.dataset.e});
+      showReaction(btn.dataset.e);
+    }
+    $('emoji-panel').classList.add('hidden');
+  });
+});
+
+function showReaction(emoji) {
+  const el = document.createElement('div');
+  el.className = 'reaction-bubble';
+  el.textContent = emoji;
+  el.style.left = `${20 + Math.random()*60}%`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1600);
+}
+
+// ─── Navigation ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const page = btn.dataset.page;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    $(page).classList.add('active');
+    state.currentPage = page;
+    if (page === 'page-status') loadStatuses();
+    if (page === 'page-history') loadHistory();
+    if (page === 'page-profile') refreshProfile();
+  });
+});
+
+// ─── Status / Stories ────────────────────────────────────────────────────────
+async function loadStatuses() {
+  const data = await apiGet('/api/status');
+  state.statuses = Array.isArray(data) ? data : [];
+  renderStoriesHeader();
+  renderStoryFeed();
+}
+
+function renderStoriesHeader() {
+  const header = $('stories-header');
+  const addBtn = `
+    <div class="story-item" id="add-story-item">
+      <div class="story-ring">
+        <div class="story-avatar-inner add-story-btn" style="font-size:1.8rem;cursor:pointer" onclick="openAddStory()">+</div>
+      </div>
+      <span class="story-name">My Status</span>
+    </div>`;
+  const items = state.statuses.slice(0,8).map((s,i) => `
+    <div class="story-item" onclick="openStory(${i})">
+      <div class="story-ring">
+        <div class="story-avatar-inner">${avatarEmoji(s.username)}</div>
+      </div>
+      <span class="story-name">${escHtml(s.username)}</span>
+    </div>`).join('');
+  header.innerHTML = addBtn + items;
+}
+
+function renderStoryFeed() {
+  const feed = $('story-feed');
+  if (!state.statuses.length) {
+    feed.innerHTML = '<div class="text-center text-muted text-sm p-4">No stories yet. Be the first!</div>';
+    return;
+  }
+  feed.innerHTML = state.statuses.map(s => `
+    <div class="story-feed-item" onclick="openStoryById(${s.id})">
+      ${s.media_type === 'video'
+        ? `<video class="story-feed-media" src="${s.media_url}" muted loop></video>`
+        : `<img class="story-feed-media" src="${s.media_url}" alt="" loading="lazy">`
+      }
+      <div class="story-feed-footer">
+        <div class="story-feed-user">
+          <span>${avatarEmoji(s.username)}</span>
+          <span class="story-feed-name">${escHtml(s.username)}</span>
+          <span class="story-feed-time">${timeAgo(s.created_at)}</span>
+        </div>
+        ${s.caption ? `<div class="story-feed-caption">${escHtml(s.caption)}</div>` : ''}
+        <div class="story-views">👁 ${s.views} views</div>
+      </div>
+    </div>`).join('');
+}
+
+function openStory(idx) {
+  state.currentStoryIdx = idx;
+  const s = state.statuses[idx];
+  if (!s) return;
+  const viewer = $('story-viewer');
+  const img = $('story-viewer-img');
+  const vid = $('story-viewer-vid');
+  if (s.media_type === 'video') {
+    img.classList.add('hidden'); vid.classList.remove('hidden');
+    vid.src = s.media_url;
+  } else {
+    vid.classList.add('hidden'); img.classList.remove('hidden');
+    img.src = s.media_url;
+  }
+  viewer.classList.add('open');
+  fetch(`/api/status/${s.id}/view`, {method:'POST', headers:{'X-CSRFToken':getCsrfToken()}});
+}
+
+function openStoryById(id) {
+  const idx = state.statuses.findIndex(s=>s.id===id);
+  if (idx>=0) openStory(idx);
+}
+
+$('story-close-btn').addEventListener('click', () => {
+  $('story-viewer').classList.remove('open');
+  $('story-viewer-vid').pause();
+});
+
+// Add story
+function openAddStory() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*,video/*';
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    const r1 = await fetch('/api/upload', {method:'POST', headers:{'X-CSRFToken':getCsrfToken()}, body:form});
+    const up = await r1.json();
+    if (up.error) return toast(up.error, 'error');
+    const caption = prompt('Caption (optional):') || '';
+    const ext = file.name.split('.').pop().toLowerCase();
+    const isVideo = ['mp4','webm','mov'].includes(ext);
+    const r2 = await apiPost('/api/status', {
+      media_url: up.url,
+      media_type: isVideo ? 'video' : 'image',
+      caption,
+    });
+    if (r2.success) { toast('Story posted! 🌟', 'success'); loadStatuses(); }
+    else toast(r2.error || 'Failed', 'error');
+  };
+  input.click();
+}
+window.openAddStory = openAddStory;
+window.openStory    = openStory;
+window.openStoryById = openStoryById;
+window.viewImg      = viewImg;
+
+// ─── History ────────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const data = await apiGet('/api/history');
+  const list = $('history-list');
+  if (!Array.isArray(data) || !data.length) {
+    list.innerHTML = '<div class="text-center text-muted text-sm p-4">No match history yet.</div>';
+    return;
+  }
+  list.innerHTML = data.map(m => `
+    <div class="history-item">
+      <span class="history-icon">💬</span>
+      <div class="history-details">
+        <div class="history-room">#${m.room_id?.slice(-8)}</div>
+        <div class="history-meta">${new Date(m.started_at).toLocaleDateString()} · ${m.msg_count} messages</div>
+      </div>
+      <span class="history-dur">${formatDuration(m.duration_s)}</span>
+    </div>`).join('');
+}
+
+// ─── Profile / Logout ────────────────────────────────────────────────────────
+$('logout-btn').addEventListener('click', async () => {
+  await apiPost('/api/auth/logout', {});
+  window.location.reload();
+});
+
+// ─── WebRTC Video Call ────────────────────────────────────────────────────────
+$('video-call-btn').addEventListener('click', startVideoCall);
+$('end-call-btn').addEventListener('click', endVideoCall);
+
+async function startVideoCall() {
+  if (!state.roomId) return;
+  try {
+    state.localStream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+    $('local-video').srcObject = state.localStream;
+    $('video-overlay').classList.add('active');
+
+    const config = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+    state.peerConn = new RTCPeerConnection(config);
+
+    state.localStream.getTracks().forEach(t => state.peerConn.addTrack(t, state.localStream));
+
+    state.peerConn.ontrack = e => {
+      $('remote-video').srcObject = e.streams[0];
+    };
+    state.peerConn.onicecandidate = e => {
+      if (e.candidate) state.socket.emit('webrtc_ice', {candidate:e.candidate});
+    };
+
+    const offer = await state.peerConn.createOffer();
+    await state.peerConn.setLocalDescription(offer);
+    state.socket.emit('webrtc_offer', {sdp:offer});
+  } catch(e) { toast('Camera/mic access denied', 'error'); }
+}
+
+async function handleRTCOffer(sdp) {
+  if (!state.roomId) return;
+  try {
+    state.localStream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+    $('local-video').srcObject = state.localStream;
+    $('video-overlay').classList.add('active');
+
+    const config = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+    state.peerConn = new RTCPeerConnection(config);
+    state.localStream.getTracks().forEach(t => state.peerConn.addTrack(t, state.localStream));
+    state.peerConn.ontrack = e => { $('remote-video').srcObject = e.streams[0]; };
+    state.peerConn.onicecandidate = e => {
+      if (e.candidate) state.socket.emit('webrtc_ice', {candidate:e.candidate});
+    };
+
+    await state.peerConn.setRemoteDescription(new RTCSessionDescription(sdp));
+    const answer = await state.peerConn.createAnswer();
+    await state.peerConn.setLocalDescription(answer);
+    state.socket.emit('webrtc_answer', {sdp:answer});
+  } catch(e) {}
+}
+
+async function handleRTCAnswer(sdp) {
+  if (state.peerConn) {
+    await state.peerConn.setRemoteDescription(new RTCSessionDescription(sdp)).catch(()=>{});
+  }
+}
+
+function endVideoCall() {
+  if (state.peerConn) { state.peerConn.close(); state.peerConn = null; }
+  if (state.localStream) { state.localStream.getTracks().forEach(t=>t.stop()); state.localStream = null; }
+  $('video-overlay').classList.remove('active');
+  $('remote-video').srcObject = null;
+  $('local-video').srcObject = null;
+}
+
+$('toggle-audio-btn').addEventListener('click', () => {
+  if (!state.localStream) return;
+  const track = state.localStream.getAudioTracks()[0];
+  if (track) { track.enabled = !track.enabled; $('toggle-audio-btn').textContent = track.enabled ? '🔇' : '🔈'; }
+});
+$('toggle-video-btn').addEventListener('click', () => {
+  if (!state.localStream) return;
+  const track = state.localStream.getVideoTracks()[0];
+  if (track) { track.enabled = !track.enabled; $('toggle-video-btn').textContent = track.enabled ? '📷' : '🚫'; }
+});
+
+// ─── PWA Service Worker ────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+}
+
+// ─── Keyboard / viewport fix for mobile ────────────────────────────────────
+// Prevents the sticky input bar from jumping when keyboard opens
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    document.documentElement.style.setProperty('--keyboard-offset',
+      `${window.innerHeight - window.visualViewport.height}px`);
+  });
+}
+</script>
+</body>
+</html>
